@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,10 +13,16 @@ use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $id
- * @property string $name
+ * @property string $lastname
+ * @property string $firstname
+ * @property string|null $middlename
+ * @property string $tel
+ * @property string $login
+ * @property string $role
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -28,9 +33,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['lastname', 'firstname', 'middlename', 'tel', 'email', 'login', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
@@ -53,10 +58,27 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function initials(): string
     {
-        $initials = Str::initials($this->name, true);
+        return Str::upper(Str::substr($this->lastname, 0, 1).Str::substr($this->firstname, 0, 1));
+    }
+    
+    public function fullName(): string
+    {
+        return implode(' ', array_filter([$this->lastname, $this->firstname, $this->middlename]));
+    }
+    
+    public function getNameAttribute(): string
+    {
+        return $this->fullName();
+    }
 
-        return Str::length($initials) > 1
-            ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
-            : $initials;
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+    
+    /** @return HasMany<Order, $this> */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 }
