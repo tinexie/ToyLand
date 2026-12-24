@@ -25,7 +25,8 @@ class ProfileUpdateTest extends TestCase
         $this->actingAs($user);
 
         $response = Livewire::test('pages::settings.profile')
-            ->set('name', 'Test User')
+            ->set('lastname', 'Иванов')
+            ->set('firstname', 'Иван')
             ->set('email', 'test@example.com')
             ->call('updateProfileInformation');
 
@@ -33,7 +34,8 @@ class ProfileUpdateTest extends TestCase
 
         $user->refresh();
 
-        $this->assertEquals('Test User', $user->name);
+        $this->assertEquals('Иванов', $user->lastname);
+        $this->assertEquals('Иван', $user->firstname);
         $this->assertEquals('test@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
     }
@@ -45,7 +47,8 @@ class ProfileUpdateTest extends TestCase
         $this->actingAs($user);
 
         Livewire::test('pages::settings.profile')
-            ->set('name', 'Test User')
+            ->set('lastname', 'Иванов')
+            ->set('firstname', 'Иван')
             ->set('email', 'Test@Example.com')
             ->call('updateProfileInformation')
             ->assertHasNoErrors();
@@ -55,7 +58,7 @@ class ProfileUpdateTest extends TestCase
         $this->post(route('logout'));
 
         $this->post(route('login.store'), [
-            'email' => 'Test@Example.com',
+            'login' => $user->login,
             'password' => 'password',
         ]);
 
@@ -69,7 +72,8 @@ class ProfileUpdateTest extends TestCase
         $this->actingAs(User::factory()->create());
 
         Livewire::test('pages::settings.profile')
-            ->set('name', 'Test User')
+            ->set('lastname', 'Иванов')
+            ->set('firstname', 'Иван')
             ->set('email', 'Taken@Example.com')
             ->call('updateProfileInformation')
             ->assertHasErrors(['email']);
@@ -82,7 +86,8 @@ class ProfileUpdateTest extends TestCase
         $this->actingAs($user);
 
         $response = Livewire::test('pages::settings.profile')
-            ->set('name', 'Test User')
+            ->set('lastname', 'Иванов')
+            ->set('firstname', 'Иван')
             ->set('email', $user->email)
             ->call('updateProfileInformation');
 
