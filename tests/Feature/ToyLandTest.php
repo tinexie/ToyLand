@@ -26,7 +26,7 @@ class ToyLandTest extends TestCase
 
         $this->seed();
         $this->admin = User::where('login', 'administrator')->firstOrFail();
-        $this->user = User::factory()->create(['login' => 'ivan']);
+        $this->user = User::factory()->create(['login' => 'ivan'])->refresh();
         $this->bear = Product::where('title', 'Плюшевый медведь, 40 см')->firstOrFail();
     }
 
